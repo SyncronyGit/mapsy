@@ -136,11 +136,11 @@ header {
 #subject button {padding-inline:2px;border-radius:0;position:relative;color:var(--muted);font-weight:500}
 #subject button[aria-pressed=true] {color:var(--ink);font-weight:580}
 .subject-line {
-  position:absolute;top:0;left:0;width:1px;height:2px;pointer-events:none;
-  background:currentColor;transform-origin:left;transform:scaleX(0);
+  position:absolute;top:0;left:0;width:0;height:2px;pointer-events:none;
+  background:currentColor;
 }
 @media(prefers-reduced-motion:no-preference) {
-  .subject-line.moving {transition:transform 290ms cubic-bezier(.22,.8,.25,1)}
+  .subject-line.moving {transition:transform 290ms cubic-bezier(.22,.8,.25,1),width 290ms cubic-bezier(.22,.8,.25,1)}
   :is(.chapter-row,.review-list[open] li,.about[open] .about-stats>div,#prefs[open]>label,.new-row) {
     animation:row-in 380ms ease-out backwards;
     animation-delay:280ms;
@@ -946,10 +946,14 @@ const subjectLine=$('.subject-line');
 function alignSubject(animate=false){
   const tab=$('#subject [aria-pressed=true]');
   if(!tab?.offsetWidth)return;
-  const transform=`translate(${tab.offsetLeft}px,${tab.offsetTop+tab.offsetHeight-1}px) scaleX(${tab.offsetWidth})`;
-  if(subjectLine.style.transform===transform)return;
+  const bounds=tab.getBoundingClientRect();
+  const nav=tab.parentElement.getBoundingClientRect();
+  const transform=`translate(${bounds.left-nav.left}px,${bounds.bottom-nav.top-1}px)`;
+  const width=`${bounds.width}px`;
+  if(subjectLine.style.transform===transform&&subjectLine.style.width===width)return;
   subjectLine.classList.toggle('moving',animate&&!!subjectLine.style.transform);
   subjectLine.style.transform=transform;
+  subjectLine.style.width=width;
 }
 const subjectSize=new ResizeObserver(()=>alignSubject());
 document.querySelectorAll('#subject,#subject button').forEach(el=>subjectSize.observe(el));

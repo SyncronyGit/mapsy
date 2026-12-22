@@ -102,10 +102,12 @@ test('subject underline follows the active tab and list motion respects reduced 
     const tab=await page.locator('#subject [aria-pressed=true]').boundingBox();
     const line=await page.locator('.subject-line').boundingBox();
     assert.ok(Math.abs(tab.x-line.x)<1 && Math.abs(tab.width-line.width)<1);
+    const width=await page.locator('.subject-line').evaluate(el=>parseFloat(getComputedStyle(el).width));
+    assert.ok(Math.abs(tab.width-width)<1);
     assert.ok(Math.abs(tab.y+tab.height-line.y-1)<1);
   };
   await aligned();
-  assert.deepEqual(await switchTo('History'),{line:['transform'],delays:[0,70]});
+  assert.deepEqual(await switchTo('History'),{line:['transform','width'],delays:[0,70]});
   await page.evaluate(()=>Promise.all(document.getAnimations().map(a=>a.finished)));
   await aligned();
   await page.emulateMedia({reducedMotion:'reduce',colorScheme:'dark'});
